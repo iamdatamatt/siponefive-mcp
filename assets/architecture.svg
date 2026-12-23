@@ -11,24 +11,24 @@
       .label {font-size:15px; font-weight:700; letter-spacing:2px}
       .wire {stroke:#ab3c0d; stroke-width:2.5; fill:none; marker-end:url(#arrow)}
       .note {fill:#ab3c0d; font-size:16px}
-      .icon {stroke:#083c3e; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+      .icon {stroke:#ab3c0d; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
       .mono {font-family: 'DejaVu Sans Mono', monospace; font-size:20px; font-weight:bold}
     </style>
   </defs>
   <rect width="1000" height="390" fill="#fffaf0" rx="20"/>
-  <rect x="324" y="24" width="362" height="342" rx="20" fill="#083c3e"/>
-  <text x="505" y="62" class="label" style="fill:#fffaf0">CLOUDFLARE WORKER</text>
-  <rect x="349" y="85" width="312" height="96" rx="12" fill="#ffb184"/>
+  <rect x="324" y="24" width="362" height="342" rx="20" fill="#fff" stroke="#dfd9c9" stroke-width="2"/>
+  <text x="505" y="62" class="label" style="fill:#ab3c0d">CLOUDFLARE WORKER</text>
+  <rect x="349" y="85" width="312" height="96" rx="12" fill="#fffaf0" stroke="#dfd9c9"/>
   <text x="505" y="123" class="mono">POST /mcp</text>
   <text x="505" y="154">Four read-only tools</text>
-  <path d="M505 185v42" stroke="#fffaf0" stroke-width="2.5"/>
-  <path d="m498 220 7 7 7-7" stroke="#fffaf0" stroke-width="2.5" fill="none"/>
-  <rect x="349" y="236" width="312" height="105" rx="12" fill="#fffaf0"/>
+  <path d="M505 185v42" stroke="#ab3c0d" stroke-width="2.5"/>
+  <path d="m498 220 7 7 7-7" stroke="#ab3c0d" stroke-width="2.5" fill="none"/>
+  <rect x="349" y="236" width="312" height="105" rx="12" fill="#fffaf0" stroke="#dfd9c9"/>
   <text x="505" y="278" class="mono">GET /map.json</text>
   <text x="505" y="311">Cached public directory</text>
 
   <g class="icon" transform="translate(62 106)">
-    <rect width="75" height="56" rx="8" fill="#ffb184"/>
+    <rect width="75" height="56" rx="8" fill="#fff"/>
     <path d="M0 14h75m-61 11 10 8-10 8m17 0h16"/>
   </g>
   <text x="100" y="203" class="heading">MCP client</text>
@@ -42,8 +42,8 @@
   <text x="249" y="279" class="note">review links</text>
 
   <g class="icon" transform="translate(858 108)">
-    <path d="M0 10v48a34 10 0 0 0 68 0V10" fill="#ffb184"/>
-    <ellipse cx="34" cy="10" rx="34" ry="10" fill="#ffb184"/>
+    <path d="M0 10v48a34 10 0 0 0 68 0V10" fill="#fff"/>
+    <ellipse cx="34" cy="10" rx="34" ry="10" fill="#fff"/>
     <path d="M0 33a34 10 0 0 0 68 0"/>
   </g>
   <text x="892" y="214" class="heading">Cloudflare D1</text>
