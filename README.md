@@ -4,7 +4,7 @@ I order a cold brew and a cortado at coffee shops around Nashville and score eac
 
 **[Connect your assistant](#connect-your-assistant)** · **[Run the demo](#run-the-demo)** · **[How it works](#how-it-works)**
 
-![The demo ranks Nashville cold brews, finds Living Waters Coffee Bar at 9.2 out of 10 and follows the link to the original review.](assets/demo.gif)
+![The demo ranks Nashville cold brews, finds Living Waters Coffee Bar at 9.2 out of 10 and follows the link to the original review.](assets/cold-brew-demo.gif)
 
 [Read the featured review](https://siponefive.com/#shop-living-waters-coffee-bar-chijnxed4t5pzigrk7vg5lrsu2c) · [View the demo code](demo.mjs)
 
@@ -50,7 +50,7 @@ The demo discovers the tools, ranks three cold brews and fetches the winning sho
 
 ## How it works
 
-![An MCP client calls four tools on the SIP.ONE.FIVE Cloudflare Worker. The tools read the cached public directory, backed by Cloudflare D1, and return scores and review links.](assets/architecture.svg)
+![An MCP client calls four tools on the SIP.ONE.FIVE Cloudflare Worker. The tools read the cached public directory, backed by Cloudflare D1, and return scores and review links.](assets/worker-architecture.svg)
 
 The server runs inside the same Cloudflare Worker as the website. The tools read the [public directory](https://siponefive.com/map.json) through an internal request. When I publish a review, it appears in both places after the cache refreshes. This repo contains the client and guide. The server code lives with the website.
 
