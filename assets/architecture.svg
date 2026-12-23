@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" width="1000" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">How SIP.ONE.FIVE answers a coffee question</title>
+  <desc id="desc">An MCP client calls the public Cloudflare Worker over Streamable HTTP. Four read-only tools use the cached public directory. The Worker reads D1 when it refreshes the directory. The client gets scores and links to the website.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#ab3c0d" stroke-width="2"/>
+    </marker>
+    <style>
+      text {font-family: 'DejaVu Sans', sans-serif; font-size:17px; fill:#083c3e; text-anchor:middle}
+      .heading {font-size:21px; font-weight:700}
+      .label {font-size:15px; font-weight:700; letter-spacing:2px}
+      .wire {stroke:#ab3c0d; stroke-width:2.5; fill:none; marker-end:url(#arrow)}
+      .note {fill:#ab3c0d; font-size:16px}
+      .icon {stroke:#083c3e; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+      .mono {font-family: 'DejaVu Sans Mono', monospace; font-size:20px; font-weight:bold}
+    </style>
+  </defs>
+  <rect width="1000" height="390" fill="#fffaf0" rx="20"/>
+  <rect x="324" y="24" width="362" height="342" rx="20" fill="#083c3e"/>
+  <text x="505" y="62" class="label" style="fill:#fffaf0">CLOUDFLARE WORKER</text>
+  <rect x="349" y="85" width="312" height="96" rx="12" fill="#ffb184"/>
+  <text x="505" y="123" class="mono">POST /mcp</text>
+  <text x="505" y="154">Four read-only tools</text>
+  <path d="M505 185v42" stroke="#fffaf0" stroke-width="2.5"/>
+  <path d="m498 220 7 7 7-7" stroke="#fffaf0" stroke-width="2.5" fill="none"/>
+  <rect x="349" y="236" width="312" height="105" rx="12" fill="#fffaf0"/>
+  <text x="505" y="278" class="mono">GET /map.json</text>
+  <text x="505" y="311">Cached public directory</text>
+
+  <g class="icon" transform="translate(62 106)">
+    <rect width="75" height="56" rx="8" fill="#ffb184"/>
+    <path d="M0 14h75m-61 11 10 8-10 8m17 0h16"/>
+  </g>
+  <text x="100" y="203" class="heading">MCP client</text>
+  <text x="100" y="233">Assistant or</text>
+  <text x="100" y="256">Node.js demo</text>
+  <path class="wire" d="M189 144h121"/>
+  <text x="249" y="102" class="note">Streamable</text>
+  <text x="249" y="123" class="note">HTTP</text>
+  <path class="wire" d="M310 228H189"/>
+  <text x="249" y="258" class="note">Scores and</text>
+  <text x="249" y="279" class="note">review links</text>
+
+  <g class="icon" transform="translate(858 108)">
+    <path d="M0 10v48a34 10 0 0 0 68 0V10" fill="#ffb184"/>
+    <ellipse cx="34" cy="10" rx="34" ry="10" fill="#ffb184"/>
+    <path d="M0 33a34 10 0 0 0 68 0"/>
+  </g>
+  <text x="892" y="214" class="heading">Cloudflare D1</text>
+  <text x="892" y="245">Shops, visits</text>
+  <text x="892" y="268">and ratings</text>
+  <path class="wire" d="M699 286h79q18 0 18-18v-90q0-18 18-18h32"/>
+  <text x="743" y="227" class="note">Read on</text>
+  <text x="743" y="250" class="note">refresh</text>
+</svg>

@@ -1,0 +1,87 @@
+# SIP.ONE.FIVE MCP
+
+I order a cold brew and a cortado at coffee shops around Nashville and score each drink out of ten. I built [SIP.ONE.FIVE](https://siponefive.com/) to keep track of my favorites. Now you can ask an AI assistant which ones are worth the drive.
+
+**[Connect your assistant](#connect-your-assistant)** · **[Run the demo](#run-the-demo)** · **[How it works](#how-it-works)**
+
+![The demo ranks Nashville cold brews, finds Living Waters Coffee Bar at 9.2 out of 10 and follows the link to the original review.](assets/demo.gif)
+
+[Read the featured review](https://siponefive.com/#shop-living-waters-coffee-bar-chijnxed4t5pzigrk7vg5lrsu2c) · [View the demo code](demo.mjs)
+
+## Connect your assistant
+
+Add `siponefive` as a remote [Model Context Protocol](https://modelcontextprotocol.io/) server using **Streamable HTTP**. No account or API key required.
+
+```text
+https://siponefive.com/mcp
+```
+
+**[Codex CLI](https://developers.openai.com/codex/mcp/)**
+
+```sh
+codex mcp add siponefive --url https://siponefive.com/mcp
+```
+
+**[Claude Code](https://code.claude.com/docs/en/mcp)**
+
+```sh
+claude mcp add --transport http siponefive https://siponefive.com/mcp
+```
+
+Once you see four tools, try asking one of these questions.
+
+> Which three shops in Franklin would Matt recommend for cold brew? Include the review links.
+
+> Compare the cold brew and cortado scores at Sump Coffee. How much did they change between visits?
+
+> Starting at 36.16, -86.78 in downtown Nashville, where should I get a cortado within two miles? Show me the distance and the score.
+
+## Run the demo
+
+With Node.js 22 or later, you can try the live server without an AI client or any npm packages.
+
+```sh
+git clone https://github.com/iamdatamatt/siponefive-mcp.git
+cd siponefive-mcp
+node demo.mjs
+```
+
+The demo discovers the tools, ranks three cold brews and fetches the winning shop’s review. Follow the printed link to see the original visit. Try `node demo.mjs cortado` or `node demo.mjs overall` to change the ranking.
+
+## How it works
+
+![An MCP client calls four tools on the SIP.ONE.FIVE Cloudflare Worker. The tools read the cached public directory, backed by Cloudflare D1, and return scores and review links.](assets/architecture.svg)
+
+The server runs inside the same Cloudflare Worker as the website. The tools read the [public directory](https://siponefive.com/map.json) through an internal request. When I publish a review, it appears in both places after the cache refreshes. This repo contains the client and guide. The server code lives with the website.
+
+### Four read-only tools
+
+| Tool                 | Inputs                                                            | Result                                                    |
+| -------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| `get_top_rated`      | Optional `drink`, `area`, `limit`                                 | Highest-rated shops for the selected drink                |
+| `find_nearby_coffee` | `latitude`, `longitude`. Optional `drink`, `radiusMiles`, `limit` | One result per shop, using its nearest branch             |
+| `search_shops`       | `query`. Optional `area`, `limit`                                 | Partial shop, branch or address matches, ignoring accents |
+| `get_review`         | Exact `id` from another result                                    | Branches, directions and dated scores, newest visit first |
+
+- **Drink** defaults to `overall`. Choose `coldBrew` or `cortado` for a single drink.
+- **Area** accepts `Nashville`, `Franklin` or `Murfreesboro`. Omit it to search all three.
+- **Lists** return up to five shops by default, with a maximum of ten. Nearby searches default to a 15-mile radius and accept up to 50 miles.
+
+### When is a better cup worth the drive?
+
+For nearby searches I subtract **0.15 points per straight-line mile** when sorting. An 8.5 one mile away edges out a 9.0 five miles away. You still see the original scores.
+
+Each visit counts equally toward the overall score. If I only tried one drink, the other gets no score and stays out of that drink’s rankings. Branches share a shop’s ratings, even if I’ve only visited one. Check the map link for current hours and travel time.
+
+### Location and privacy
+
+Nearby searches send the coordinates you supply through your assistant to SIP.ONE.FIVE. The server uses them for that request without saving them or caching the answer. An approximate starting point works. For a recommendation without coordinates, ask for a ranking by area.
+
+<details>
+<summary>Troubleshooting</summary>
+
+- **HTTP 405 in a browser** is expected. The endpoint handles MCP POST requests. Use an MCP client or run the demo.
+- **HTTP 429** means you reached the rate limit. Wait a minute before trying again.
+- **No matches** can mean I haven’t reviewed that drink nearby yet. Try a larger radius or an overall ranking.
+
+</details>
