@@ -2,7 +2,7 @@
 
 I order a cold brew and a cortado at coffee shops around Nashville and score each drink out of ten. I built [SIP.ONE.FIVE](https://siponefive.com/) to keep track of my favorites. Now you can ask an AI assistant which ones are worth the drive.
 
-**[Connect your assistant](#connect-your-assistant)** · **[Run the demo](#run-the-demo)** · **[How it works](#how-it-works)**
+**[Website guide](https://siponefive.com/mcp)** · **[Connect your assistant](#connect-your-assistant)** · **[Run the demo](#run-the-demo)** · **[How it works](#how-it-works)**
 
 ![The demo ranks Nashville cold brews, finds Living Waters Coffee Bar at 9.2 out of 10 and follows the link to the original review.](assets/cold-brew-demo.gif)
 
@@ -34,7 +34,7 @@ Once you see four tools, try asking one of these questions.
 
 > Compare the cold brew and cortado scores at Sump Coffee. How much did they change between visits?
 
-> Starting at 36.16, -86.78 in downtown Nashville, where should I get a cortado within two miles? Show me the distance and the score.
+> I’m at the Ryman Auditorium in Nashville. Where’s the closest cortado? Would I get a better one if I went up to a mile farther?
 
 ## Run the demo
 
@@ -56,12 +56,12 @@ The server runs inside the same Cloudflare Worker as the website. The tools read
 
 ### Four read-only tools
 
-| Tool                 | Inputs                                                            | Result                                                    |
-| -------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| `get_top_rated`      | Optional `drink`, `area`, `limit`                                 | Highest-rated shops for the selected drink                |
-| `find_nearby_coffee` | `latitude`, `longitude`. Optional `drink`, `radiusMiles`, `limit` | One result per shop, using its nearest branch             |
-| `search_shops`       | `query`. Optional `area`, `limit`                                 | Partial shop, branch or address matches, ignoring accents |
-| `get_review`         | Exact `id` from another result                                    | Branches, directions and dated scores, newest visit first |
+| Tool                 | Inputs                                                                                | Result                                                    |
+| -------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `get_top_rated`      | Optional `drink`, `area`, `limit`                                                     | Highest-rated shops for the selected drink                |
+| `find_nearby_coffee` | `latitude`, `longitude`. Optional `drink`, `radiusMiles`, `sortBy`, `limit`, `offset` | One result per shop, using its nearest branch             |
+| `search_shops`       | `query`. Optional `area`, `limit`                                                     | Partial shop, branch or address matches, ignoring accents |
+| `get_review`         | Exact `id` from another result                                                        | Branches, directions and dated scores, newest visit first |
 
 - **Drink** defaults to `overall`. Choose `coldBrew` or `cortado` for a single drink.
 - **Area** accepts `Nashville`, `Franklin` or `Murfreesboro`. Omit it to search all three.
@@ -69,18 +69,35 @@ The server runs inside the same Cloudflare Worker as the website. The tools read
 
 ### When is a better cup worth the drive?
 
-For nearby searches I subtract **0.15 points per straight-line mile** when sorting. An 8.5 one mile away edges out a 9.0 five miles away. You still see the original scores.
+That’s up to you. Tell your assistant whether you’re in a hurry or happy to go a little farther. SIP.ONE.FIVE returns my scores and the straight-line distance to each shop’s nearest branch. Distance never changes a score.
+
+For example, here’s how an assistant can find the highest-rated cortados within two miles of a point in downtown Nashville.
+
+```json
+{
+  "latitude": 36.16,
+  "longitude": -86.78,
+  "radiusMiles": 2,
+  "drink": "cortado",
+  "sortBy": "rating",
+  "limit": 3
+}
+```
+
+Use `"sortBy": "distance"` (the default) for the closest shops. If two shops tie, the other measure breaks the tie. To compare convenience and quality, your assistant can run both searches.
+
+Each nearby response includes `results`, the total number of matching shops (`total`) and `nextOffset`. To fetch the next page, repeat the same search with `offset` set to that number. Stop when `nextOffset` is `null`.
 
 Each visit counts equally toward the overall score. If I only tried one drink, the other gets no score and stays out of that drink’s rankings. Branches share a shop’s ratings, even if I’ve only visited one. Check the map link for current hours and travel time.
 
 ### Location and privacy
 
-Nearby searches send the coordinates you supply through your assistant to SIP.ONE.FIVE. The server uses them for that request without saving them or caching the answer. An approximate starting point works. For a recommendation without coordinates, ask for a ranking by area.
+For a named place, your assistant needs a reliable location source. It should clarify ambiguous names and ask before sending coordinates to SIP.ONE.FIVE. If it can’t look up a place, you can supply a map pin or coordinates. The server uses them for that request without saving them or caching the answer. An approximate starting point works. For a recommendation without coordinates, ask for a ranking by area.
 
 <details>
 <summary>Troubleshooting</summary>
 
-- **HTTP 405 in a browser** is expected. The endpoint handles MCP POST requests. Use an MCP client or run the demo.
+- **HTTP 405** can occur when a client requests a standalone event stream. Use Streamable HTTP with POST requests. Opening the URL in a browser shows the setup guide.
 - **HTTP 429** means you reached the rate limit. Wait a minute before trying again.
 - **No matches** can mean I haven’t reviewed that drink nearby yet. Try a larger radius or an overall ranking.
 
