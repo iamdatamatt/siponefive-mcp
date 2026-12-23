@@ -118,3 +118,7 @@ For a named place, your assistant needs a reliable location source. It should cl
 - **No matches** can mean I haven’t reviewed that drink nearby yet. Try a larger radius or an overall ranking.
 
 </details>
+
+## License
+
+The [Node.js demo](demo.mjs) is available under the MIT License. The license text is in the source file. The documentation, artwork and demo recording are outside its scope.
