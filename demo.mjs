@@ -1,13 +1,17 @@
 // A small Streamable HTTP client for SIP.ONE.FIVE's stateless JSON responses.
-const endpoint = "https://siponefive.com/mcp";
+const site = "https://siponefive.com";
+const endpoint = site + "/mcp";
 const drinks = new Map([
   ["coldBrew", "Cold brew"],
   ["cortado", "Cortado"],
   ["overall", "Overall"],
 ]);
-const drink = process.argv[2] ?? "coldBrew";
-if (!drinks.has(drink)) {
-  console.error("Usage: node demo.mjs [coldBrew|cortado|overall]");
+const args = process.argv.slice(2);
+const discover = args[0] === "--discover";
+if (discover) args.shift();
+const drink = args[0] ?? "coldBrew";
+if (args.length > 1 || !drinks.has(drink)) {
+  console.error("Usage: node demo.mjs [--discover] [coldBrew|cortado|overall]");
   process.exit(1);
 }
 
@@ -18,6 +22,7 @@ async function rpc(method, params, notification = false) {
   const id = notification ? undefined : nextId++;
   const response = await fetch(endpoint, {
     method: "POST",
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
@@ -50,12 +55,53 @@ function score(value) {
 // Keep control characters from remote text out of terminal output.
 const print = (line) => console.log(line.replace(/[\p{Cc}\p{Cf}]/gu, ""));
 
+async function metadata(url, type) {
+  const response = await fetch(url, {
+    headers: { Accept: type },
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(url + " returned HTTP " + response.status);
+  if (response.headers.get("content-type")?.split(";")[0] !== type)
+    throw new Error("Unexpected document type at " + url);
+  return response.json();
+}
+
+// This demo only follows SIP.ONE.FIVE's own public discovery chain.
+async function discoverServer() {
+  const catalogUrl = site + "/.well-known/ai-catalog.json";
+  const catalog = await metadata(catalogUrl, "application/ai-catalog+json");
+  print("AI Catalog " + catalog.specVersion + "  ·  " + catalogUrl);
+  const entry = catalog.entries.find(
+    (item) =>
+      item.type === "application/mcp-server-card+json" &&
+      item.identifier === "urn:air:siponefive.com:coffee:mcp",
+  );
+  if (entry?.url !== endpoint + "/server-card")
+    throw new Error("Expected the SIP.ONE.FIVE server card in the catalog.");
+  const card = await metadata(entry.url, entry.type);
+  print("Server card  ·  " + entry.url);
+  const remote = card.remotes.find((item) => item.type === "streamable-http");
+  if (remote?.url !== endpoint)
+    throw new Error("Unexpected Streamable HTTP endpoint.");
+  return card;
+}
+
 async function main() {
+  const card = discover ? await discoverServer() : null;
   const hello = await rpc("initialize", {
     protocolVersion: version,
     capabilities: {},
     clientInfo: { name: "siponefive-demo", version: "1.0.0" },
   });
+  if (card) {
+    const { name, version: serverVersion } = hello.serverInfo;
+    if (card.name !== name || card.version !== serverVersion)
+      throw new Error(
+        "Server identity changed. Try again after the cache refreshes.",
+      );
+    print(name + "  ·  " + serverVersion);
+  }
   version = hello.protocolVersion;
   await rpc("notifications/initialized", {}, true);
   const { tools } = await rpc("tools/list", {});

@@ -16,6 +16,10 @@ Add `siponefive` as a remote [Model Context Protocol](https://modelcontextprotoc
 https://siponefive.com/mcp
 ```
 
+If your assistant can add connectors through chat, try this prompt.
+
+> Add a remote MCP server called siponefive at https://siponefive.com/mcp using Streamable HTTP with no authentication. List the available tools.
+
 **[Codex CLI](https://developers.openai.com/codex/mcp/)**
 
 ```sh
@@ -54,6 +58,16 @@ The demo discovers the tools, ranks three cold brews and fetches the winning sho
 
 The server runs inside the same Cloudflare Worker as the website. The tools read the [public directory](https://siponefive.com/map.json) through an internal request. When I publish a review, it appears in both places after the cache refreshes. This repo contains the client and guide. The server code lives with the website.
 
+### How assistants find the server
+
+Run `node demo.mjs --discover` to follow the discovery path before ranking cold brews. Try `node demo.mjs --discover cortado` for cortados.
+
+1. The website advertises its [AI Catalog](https://siponefive.com/.well-known/ai-catalog.json) in the HTTP `Link` header and an HTML `<link rel="ai-catalog">`. The demo starts at the well-known catalog URL.
+2. The catalog points to the [MCP Server Card](https://siponefive.com/mcp/server-card), which identifies the Streamable HTTP endpoint.
+3. The demo checks the endpoint, compares the card with the live server’s name and version, then calls `tools/list` to see what it can do.
+
+The server identifies itself as `com.siponefive/coffee`. The shorter `siponefive` is the name you give the connection in your assistant. Discovery support varies by client. You can always [add the URL directly](#connect-your-assistant) in a client that supports remote MCP servers.
+
 ### Four read-only tools
 
 | Tool                 | Inputs                                                                                | Result                                                    |
@@ -87,6 +101,8 @@ For example, here’s how an assistant can find the highest-rated cortados withi
 Use `"sortBy": "distance"` (the default) for the closest shops. If two shops tie, the other measure breaks the tie. To compare convenience and quality, your assistant can run both searches.
 
 Each nearby response includes `results`, the total number of matching shops (`total`) and `nextOffset`. To fetch the next page, repeat the same search with `offset` set to that number. Stop when `nextOffset` is `null`.
+
+### How the ratings work
 
 Each visit counts equally toward the overall score. If I only tried one drink, the other gets no score and stays out of that drink’s rankings. Branches share a shop’s ratings, even if I’ve only visited one. Check the map link for current hours and travel time.
 
